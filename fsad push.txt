@@ -1,0 +1,117 @@
+<project xmlns="http://maven.apache.org/POM/4.0.0">
+  <modelVersion>4.0.0</modelVersion>
+
+  <groupId>com.klef.fsad</groupId>
+  <artifactId>hibernateexam</artifactId>
+  <version>1.0</version>
+
+  <dependencies>
+    <dependency>
+      <groupId>org.hibernate</groupId>
+      <artifactId>hibernate-core</artifactId>
+      <version>5.6.15.Final</version>
+    </dependency>
+
+    <dependency>
+      <groupId>mysql</groupId>
+      <artifactId>mysql-connector-java</artifactId>
+      <version>8.0.33</version>
+    </dependency>
+
+    <dependency>
+      <groupId>javax.persistence</groupId>
+      <artifactId>javax.persistence-api</artifactId>
+      <version>2.2</version>
+    </dependency>
+  </dependencies>
+</project>
+package com.klef.fsad.exam;
+
+import javax.persistence.*;
+import java.util.Date;
+
+@Entity
+@Table(name="supplier")
+public class Supplier
+{
+@Id
+@GeneratedValue(strategy=GenerationType.IDENTITY)
+private int id;
+
+private String name;
+private String description;
+private String status;
+private Date date;
+
+public int getId(){return id;}
+public void setId(int id){this.id=id;}
+
+public String getName(){return name;}
+public void setName(String name){this.name=name;}
+
+public String getDescription(){return description;}
+public void setDescription(String description){this.description=description;}
+
+public String getStatus(){return status;}
+public void setStatus(String status){this.status=status;}
+
+public Date getDate(){return date;}
+public void setDate(Date date){this.date=date;}
+}
+package com.klef.fsad.exam;
+
+import org.hibernate.Session;
+import org.hibernate.SessionFactory;
+import org.hibernate.Transaction;
+import org.hibernate.cfg.Configuration;
+import java.util.Date;
+
+public class ClientDemo
+{
+public static void main(String[] args)
+{
+
+SessionFactory sf = new Configuration().configure().buildSessionFactory();
+Session session = sf.openSession();
+Transaction tx = session.beginTransaction();
+
+// Insert
+Supplier s = new Supplier();
+s.setName("ABC Supplier");
+s.setDescription("Electronics");
+s.setStatus("Active");
+s.setDate(new Date());
+
+session.save(s);
+
+// Update
+Supplier s1 = session.get(Supplier.class,1);
+if(s1!=null)
+{
+s1.setName("Updated Supplier");
+s1.setStatus("Inactive");
+session.update(s1);
+}
+
+tx.commit();
+session.close();
+sf.close();
+
+}
+}
+<hibernate-configuration>
+<session-factory>
+
+<property name="hibernate.connection.driver_class">com.mysql.cj.jdbc.Driver</property>
+<property name="hibernate.connection.url">jdbc:mysql://localhost:3306/fsadexam</property>
+<property name="hibernate.connection.username">root</property>
+<property name="hibernate.connection.password">root</property>
+
+<property name="hibernate.dialect">org.hibernate.dialect.MySQL8Dialect</property>
+<property name="hibernate.hbm2ddl.auto">update</property>
+<property name="hibernate.show_sql">true</property>
+
+<mapping class="com.klef.fsad.exam.Supplier"/>
+
+</session-factory>
+</hibernate-configuration>
